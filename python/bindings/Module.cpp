@@ -1,6 +1,7 @@
 #include "Memory.hpp"
 #include "ScopedZone.hpp"
 #include "tracy/TracyC.h"
+#include <cstring>
 
 namespace tracy {
 #ifndef TRACY_ENABLE
@@ -15,6 +16,17 @@ constexpr static inline bool IsEnabled() {
 #endif
 }
 }  // namespace tracy
+
+//static const char fiber_names[100][5] = {
+//	"0000", "0001", "0002", "0003", "0004", "0005", "0006", "0007", "0008", "0009", "0010", "0011", "0012", "0013", "0014", "0015", "0016", "0017", "0018", "0019", "0020", "0021", "0022", "0023", "0024", "0025", "0026", "0027", "0028", "0029", "0030", "0031", "0032", "0033", "0034", "0035", "0036", "0037", "0038", "0039", "0040", "0041", "0042", "0043", "0044", "0045", "0046", "0047", "0048", "0049", "0050", "0051", "0052", "0053", "0054", "0055", "0056", "0057", "0058", "0059", "0060", "0061", "0062", "0063", "0064", "0065", "0066", "0067", "0068", "0069", "0070", "0071", "0072", "0073", "0074", "0075", "0076", "0077", "0078", "0079", "0080", "0081", "0082", "0083", "0084", "0085", "0086", "0087", "0088", "0089", "0090", "0091", "0092", "0093", "0094", "0095", "0096", "0097", "0098", "0099"
+//};
+
+////static char fiber_names[5000] {};
+////static char* fiber_name_next_ptr = fiber_names;
+//////static size_t fiber_name_index = 0;
+//////static const char* fiber_name_ptrs[100] = {};
+//static std::unordered_map<int, const char*> fiber_name_map;
+static std::unordered_map<int, std::string> fiber_name_map;
 
 PYBIND11_MODULE(TracyClientBindings, m) {
   m.doc() = "Tracy Client Bindings";
@@ -787,6 +799,34 @@ PYBIND11_MODULE(TracyClientBindings, m) {
       },
       "data"_a.none(false), "width"_a.none(false), "height"_a.none(false),
       "offset"_a.none(false) = 0, "flip"_a.none(false) = false);
+
+	m.def(
+     "fiber_enter",
+     [](const int fiber_id, const OptionalString &name) {
+//		 TracyFiberEnter(fiber.c_str());
+//		 TracyFiberEnter(fiber_names[fiber_id]);
+		if (!fiber_name_map.contains(fiber_id)) {
+			fiber_name_map[fiber_id] = *name;
+//			strcpy(fiber_name_next_ptr, name->c_str());
+//			fiber_name_map[fiber_id] = fiber_name_next_ptr;
+//			fiber_name_next_ptr += name->size() + 1;
+		}
+		 TracyFiberEnter(fiber_name_map[fiber_id].c_str());
+     },
+     "fiber_id"_a.none(false), "name"_a = static_cast<OptionalString>(std::nullopt));
+
+//	m.def(
+//     "fiber_enter_hint",
+//     [](const std::string &fiber, const int groupHint) {
+//		 TracyFiberEnterHint(fiber.c_str(), groupHint);
+//     },
+//     "fiber"_a.none(false), "group_hint"_a.none(false));
+
+	m.def(
+	 "fiber_leave",
+	 []() {
+		 TracyFiberLeave;
+	 });
 
   py::class_<PyScopedZone, std::shared_ptr<PyScopedZone>>(m, "_ScopedZone")
       .def(py::init<const OptionalString &, uint32_t, OptionalInt, bool,

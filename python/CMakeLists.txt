@@ -3,7 +3,7 @@ set(CMAKE_CXX_STANDARD 20)
 option(EXTERNAL_PYBIND11 "Whether to download pybind11" ON)
 
 if(EXTERNAL_PYBIND11)
-    find_package(Python 3.6 COMPONENTS Interpreter Development REQUIRED)
+    find_package(Python 3.12 EXACT COMPONENTS Interpreter Development REQUIRED)
 
     include(FetchContent)
 

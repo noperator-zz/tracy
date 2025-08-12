@@ -18,6 +18,8 @@ from tracy_client.TracyClientBindings import (
     message,
     plot,
     _plot_config,
+    fiber_enter,
+    fiber_leave,
 )
 from tracy_client.scoped import (
     Color,
